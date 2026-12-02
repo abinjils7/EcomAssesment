@@ -14,7 +14,6 @@
     "seed-images": "node --env-file=.env.local scripts/seed-catalog-images.mjs"
   },
   "dependencies": {
-    "@next/swc-win32-x64-msvc": "^14.2.5",
     "@reduxjs/toolkit": "^2.2.7",
     "bcryptjs": "^2.4.3",
     "class-variance-authority": "^0.7.1",
