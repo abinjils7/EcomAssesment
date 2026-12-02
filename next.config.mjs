@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
-const renderApiOrigin = process.env.API_BACKEND_URL?.replace(/\/$/, "");
+const configuredBackend = process.env.API_BACKEND_URL?.trim().replace(/\/+$/, "");
+const renderApiOrigin = configuredBackend
+  ? /^https?:\/\//i.test(configuredBackend)
+    ? configuredBackend
+    : `https://${configuredBackend}`
+  : undefined;
 
 const nextConfig = {
   // In the Vercel deployment, send API requests to the Render-hosted app.
