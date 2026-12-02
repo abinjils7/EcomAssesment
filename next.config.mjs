@@ -1,0 +1,21 @@
+/** @type {import('next').NextConfig} */
+const renderApiOrigin = process.env.API_BACKEND_URL?.replace(/\/$/, "");
+
+const nextConfig = {
+  // In the Vercel deployment, send API requests to the Render-hosted app.
+  // Keeping the browser on the Vercel origin also keeps the existing /api
+  // client URLs and auth cookies same-origin.
+  async rewrites() {
+    if (!renderApiOrigin) return [];
+
+    return {
+      beforeFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${renderApiOrigin}/api/:path*`,
+        },
+      ],
+    };
+  },
+};
+export default nextConfig;

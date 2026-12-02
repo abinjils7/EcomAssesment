@@ -1,0 +1,4 @@
+import { connectDB } from '@/lib/db'; import { User } from '@/models'; import { errorResponse, requireSession } from '@/lib/auth'; import { NextRequest } from 'next/server';
+export const runtime = 'nodejs';
+export async function GET(req: NextRequest) { try { await connectDB(); requireSession(req, ['admin']); return Response.json(await User.find().select('name email role createdAt').sort({ createdAt: -1 }).lean()); } catch(e) { return errorResponse(e); } }
+export async function PATCH(req: NextRequest) { try { await connectDB(); requireSession(req, ['admin']); const { userId, role } = await req.json(); if (!['admin','sales','user'].includes(role)) return Response.json({ error: 'Invalid role' }, { status: 400 }); const u = await User.findByIdAndUpdate(userId, { role }, { new: true }).select('name email role'); if (!u) return Response.json({ error: 'User not found' }, { status: 404 }); return Response.json(u); } catch(e) { return errorResponse(e); } }

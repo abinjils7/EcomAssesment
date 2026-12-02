@@ -1,0 +1,10 @@
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+const { MONGODB_URI, ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME = 'Marketplace Admin' } = process.env;
+if (!MONGODB_URI || !ADMIN_EMAIL || !ADMIN_PASSWORD) throw new Error('Set MONGODB_URI, ADMIN_EMAIL and ADMIN_PASSWORD before running seed-admin');
+await mongoose.connect(MONGODB_URI);
+const User = mongoose.models.User || mongoose.model('User', new mongoose.Schema({ name: String, email: { type: String, unique: true, lowercase: true }, password: String, role: String }, { timestamps: true }));
+const password = await bcrypt.hash(ADMIN_PASSWORD, 12);
+await User.findOneAndUpdate({ email: ADMIN_EMAIL.toLowerCase() }, { name: ADMIN_NAME, email: ADMIN_EMAIL.toLowerCase(), password, role: 'admin' }, { upsert: true, new: true });
+console.log(`Admin account ready: ${ADMIN_EMAIL}`);
+await mongoose.disconnect();
